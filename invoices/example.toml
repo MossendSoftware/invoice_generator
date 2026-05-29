@@ -1,0 +1,43 @@
+# Example client invoice input.
+# Copy this per client/month, edit, then run:  make invoice TOML=invoices/example.toml
+# The invoice number is allocated automatically unless you set invoice.invoice_number.
+
+[client]
+name = "Acme Corporation"
+legal_name = "Acme Corporation Ltd"          # optional; full legal entity name
+address_lines = ["100 Industrial Estate", "Manchester", "M1 2AB"]
+country = "United Kingdom"                    # optional
+contact = "accounts@acme.example.com"
+
+[invoice]
+date = 2026-05-29
+# due_date = 2026-06-26     # optional; defaults to date + payment_terms_days
+# vat_rate = 0.20           # optional; defaults to company default_vat_rate
+po_number = "PO-2026-0512"
+description = "Consultancy services — May 2026"   # optional; the "Invoice description" line
+notes = "Thank you for your business."
+
+# A day-rate line. 'resource' and 'days_worked' are optional extras some
+# clients ask for; include them only when wanted.
+[[line_items]]
+description = "Software consultancy — May 2026"
+day_rate = 650.00
+resource = "Stephen Carr"
+days_worked = [
+    2026-05-06, 2026-05-07, 2026-05-08,
+    2026-05-13, 2026-05-14, 2026-05-15,
+    2026-05-20, 2026-05-21,
+]
+# 'days' is inferred from days_worked (8) when omitted.
+
+# A second day-rate line for another resource.
+[[line_items]]
+description = "Backend development — May 2026"
+day_rate = 550.00
+days = 5
+resource = "Contractor A"
+
+# A flat-amount line (no day rate).
+[[line_items]]
+description = "Cloud hosting (passthrough)"
+amount = 312.40

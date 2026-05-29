@@ -1,0 +1,29 @@
+# Your consultancy's details. These appear on every client invoice.
+# This file is a tracked TEMPLATE. For your REAL details (incl. bank), copy it to
+# config/company.local.toml (gitignored) — load_company() prefers that file, so
+# bank details are never committed.
+
+[company]
+name = "YOUR COMPANY LTD"
+trading_as = ""                       # optional; shows "X LTD trading as Y" in header
+address_lines = ["1 Example Street", "Town", "AB1 2CD"]
+country = "United Kingdom"
+email = "accounts@example.com"
+phone = ""
+vat_number = "000000000"              # shown as "GB VAT: <number>"
+company_number = "SC000000"
+currency = "GBP"
+currency_symbol = "£"
+
+[bank]
+bank_name = "Your Bank"
+account_name = "YOUR COMPANY LTD"
+sort_code = "00-00-00"
+account_number = "00000000"
+iban = ""                             # optional
+
+[invoicing]
+number_prefix = "INVOICE-"   # invoice numbers look like INVOICE-001, INVOICE-002, ...
+number_pad = 3               # zero-padding width for the sequence
+payment_terms_days = 28      # used to compute the due date when not given
+default_vat_rate = 0.20      # 20% UK VAT; override per-invoice in the client TOML

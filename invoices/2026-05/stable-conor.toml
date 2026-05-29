@@ -1,0 +1,14 @@
+[client]
+ref = "stable"
+
+[invoice]
+invoice_number = "INVOICE-032"
+date = 2026-05-31
+description = "May 2026"
+
+[[line_items]]
+contractor = "conor"
+role = "Python Developer"
+day_rate = 550.00
+days = 19
+overtime_days = 2            # billed at 1.5x = £825/day

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Invoice {{ invoice_number }}</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    color: #1f2933;
+    font-size: 11px;
+    line-height: 1.5;
+    margin: 0;
+  }
+  h1.title { font-size: 30px; font-weight: 700; color: #102a43; margin: 0 0 22px; }
+  .muted { color: #627d98; }
+
+  .top { display: flex; justify-content: space-between; gap: 30px; }
+  .meta-table td { padding: 1px 0; }
+  .meta-table td.label { font-weight: 700; padding-right: 22px; white-space: nowrap; }
+
+  .parties { display: flex; justify-content: space-between; gap: 30px; margin: 26px 0 6px; }
+  .parties h3 { font-size: 12px; font-weight: 700; color: #102a43; margin: 0 0 6px; }
+  .from { text-align: left; }
+  .from .legal { font-weight: 700; color: #102a43; }
+  .desc-block { margin: 16px 0 4px; }
+  .desc-block h3 { font-size: 12px; font-weight: 700; color: #102a43; margin: 0 0 2px; }
+
+  table.items { width: 100%; border-collapse: collapse; margin-top: 14px; }
+  table.items th {
+    text-align: left; border-bottom: 1px solid #d9e2ec; padding: 10px 6px;
+    font-size: 11px; font-weight: 700; color: #334e68; background: #f5f7fa;
+  }
+  table.items td { padding: 12px 6px; border-bottom: 1px solid #e4e7eb; vertical-align: top; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  td.ctr, th.ctr { text-align: center; white-space: nowrap; }
+  .line-detail { color: #829ab1; font-size: 10px; }
+  .days-worked { color: #829ab1; font-size: 9.5px; margin-top: 3px; }
+
+  .lower { display: flex; justify-content: space-between; gap: 30px; margin-top: 18px; }
+  .pay h3 { font-size: 12px; font-weight: 700; color: #102a43; margin: 0 0 6px; }
+  .pay td { padding: 1px 0; vertical-align: top; }
+  .pay td.label { font-weight: 700; padding-right: 16px; white-space: nowrap; }
+  .totals { width: 46%; }
+  .totals td { padding: 7px 4px; border-bottom: 1px solid #e4e7eb; }
+  .totals .grand td { border-bottom: none; font-weight: 700; font-size: 13px; color: #102a43; }
+
+  .due-banner {
+    margin-top: 26px; padding: 16px 18px; background: #f0f4f8; border-radius: 6px;
+    font-size: 17px; font-weight: 700; color: #102a43;
+  }
+  .notes { margin-top: 16px; }
+</style>
+</head>
+<body>
+
+  <h1 class="title">Invoice</h1>
+
+  <div class="top">
+    <table class="meta-table">
+      <tr><td class="label">Invoice number</td><td>{{ invoice_number }}</td></tr>
+      <tr><td class="label">Invoice date</td><td>{{ issue_date }}</td></tr>
+      <tr><td class="label">Due date</td><td>{{ due_date }}</td></tr>
+      {% if po_number %}<tr><td class="label">PO number</td><td>{{ po_number }}</td></tr>{% endif %}
+    </table>
+  </div>
+
+  <div class="parties">
+    <div>
+      <h3>Billed to</h3>
+      {{ client.name }}<br>
+      <span class="muted">
+        {% if client.legal_name %}{{ client.legal_name }}<br>{% endif %}
+        {% for line in client.address_lines %}{{ line }}<br>{% endfor %}
+        {% if client.country %}{{ client.country }}<br>{% endif %}
+        {% if client.contact %}{{ client.contact }}<br>{% endif %}
+        {% if client.tax_id %}Customer Tax ID: {{ client.tax_id }}{% endif %}
+      </span>
+    </div>
+    <div class="from">
+      <span class="legal">{{ company.display_name }}</span><br>
+      <span class="muted">
+        {% for line in company.address_lines %}{{ line }}<br>{% endfor %}
+        {% if company.country %}{{ company.country }}<br>{% endif %}
+        <br>
+        {% if company.email %}{{ company.email }}<br>{% endif %}
+        {% if company.company_number %}Company no: {{ company.company_number }}<br>{% endif %}
+        {% if company.vat_number %}GB VAT: {{ company.vat_number }}{% endif %}
+      </span>
+    </div>
+  </div>
+
+  {% if description %}
+  <div class="desc-block">
+    <h3>Invoice description</h3>
+    <span class="muted">{{ description }}</span>
+  </div>
+  {% endif %}
+
+  <table class="items">
+    <thead>
+      <tr>
+        <th>Description</th>
+        <th class="ctr">Qty</th>
+        <th class="num">Unit price ({{ currency }})</th>
+        <th class="ctr">Tax</th>
+        <th class="num">Total ({{ currency }})</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for line in lines %}
+      <tr>
+        <td>
+          {{ line.description }}
+          {% if line.resource %}<br><span class="line-detail">Resource: {{ line.resource }}</span>{% endif %}
+          {% if line.days_worked %}
+          <div class="days-worked">Days worked: {{ line.days_worked | join(", ") }}</div>
+          {% endif %}
+        </td>
+        <td class="ctr">{{ line.qty }}</td>
+        <td class="num">{{ line.unit_price }}</td>
+        <td class="ctr">{{ line.tax }}</td>
+        <td class="num">{{ line.total }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="lower">
+    <div class="pay">
+      <h3>Payment details</h3>
+      <table>
+        {% if company.bank_name %}<tr><td class="label">Bank name:</td><td>{{ company.bank_name }}</td></tr>{% endif %}
+        {% if company.bank_account_name %}<tr><td class="label">Account holder:</td><td>{{ company.bank_account_name }}</td></tr>{% endif %}
+        {% if company.bank_account_number %}<tr><td class="label">Account number:</td><td>{{ company.bank_account_number }}</td></tr>{% endif %}
+        {% if company.bank_sort_code %}<tr><td class="label">Sort code:</td><td>{{ company.bank_sort_code }}</td></tr>{% endif %}
+        {% if company.bank_iban %}<tr><td class="label">IBAN:</td><td>{{ company.bank_iban }}</td></tr>{% endif %}
+        <tr><td class="label">Payment reference:</td><td>{{ invoice_number }}</td></tr>
+      </table>
+    </div>
+    <table class="totals">
+      <tr><td>Subtotal</td><td class="num">{{ net_total }}</td></tr>
+      <tr><td>Tax</td><td class="num">{{ vat_amount }}</td></tr>
+      <tr class="grand"><td>Total</td><td class="num">{{ total }}</td></tr>
+    </table>
+  </div>
+
+  <div class="due-banner">{{ total_due }} due by {{ due_date }}</div>
+
+  {% if notes %}<div class="notes muted">{{ notes }}</div>{% endif %}
+
+</body>
+</html>

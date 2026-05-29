@@ -1,0 +1,52 @@
+[client]
+ref = "roboyo"
+
+[invoice]
+invoice_number = "INVOICE-033"
+date = 2026-05-31
+description = "MAY INVOICE"
+
+# --- This month: base days + overtime at 1.5x (rates come from stored records) ---
+[[line_items]]
+contractor = "stephen"
+days = 19
+overtime_days = 2
+
+[[line_items]]
+contractor = "abbey"
+days = 19
+overtime_days = 2
+
+[[line_items]]
+contractor = "george"
+days = 19
+
+[[line_items]]
+contractor = "fabian"
+days = 19
+
+[[line_items]]
+contractor = "bobby"
+days = 19
+
+[[line_items]]
+contractor = "temi"
+days = 19
+overtime_days = 5
+
+# --- Last month's overtime balance: 0.5x uplift (base already paid) ---
+# Explicit lines at 0.5 x day rate: Stephen 0.5*550=275, Abbey 0.5*400=200, Temi 0.5*400=200
+[[line_items]]
+description = "Stephen Carr - Overtime balance (0.5x, April)"
+day_rate = 275.00
+days = 4
+
+[[line_items]]
+description = "Abbey McKee - Overtime balance (0.5x, April)"
+day_rate = 200.00
+days = 4
+
+[[line_items]]
+description = "Temi Oke - Overtime balance (0.5x, April)"
+day_rate = 200.00
+days = 1

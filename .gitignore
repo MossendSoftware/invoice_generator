@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+
+# Runtime data — invoices DB, stored subcontractor files, generated PDFs
+data/
+output/
+
+# Local company config may contain bank details; keep the template tracked instead
+config/company.local.toml
